@@ -92,7 +92,7 @@ A route with an [`@scenario`](matching.md#scenarios) shows the scenario's
 current state beside the state it answers in. **Reset scenario** returns that
 scenario to `started` (`PUT /scenarios`), leaving every other count alone.
 
-UI features: theme toggle, filter, pause stream, clear log,
+UI features: a theme picker (twenty light and dark color palettes, remembered in a cookie), filter, pause stream, clear log,
 HAR export, a Help dialog, and a routes panel that refreshes after hot-reload.
 
 The traffic log lists requests newest first. Each status carries a small

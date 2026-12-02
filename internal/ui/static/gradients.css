@@ -1,0 +1,161 @@
+:root {
+  /* 01/20 Indigo Hour (hatching) */
+  --indigo-hour-0: #23284F;
+  --indigo-hour-25: #40306E;
+  --indigo-hour-50: #826897;
+  --indigo-hour-75: #D8A29E;
+  --indigo-hour-100: #F4C99E;
+  --gradient-indigo-hour: linear-gradient(180deg, var(--indigo-hour-0) 0%, var(--indigo-hour-25) 25%, var(--indigo-hour-50) 50%, var(--indigo-hour-75) 75%, var(--indigo-hour-100) 100%);
+
+  /* 02/20 Cedar Smoke (flow lines) */
+  --cedar-smoke-0: #1E1A17;
+  --cedar-smoke-25: #34312A;
+  --cedar-smoke-50: #665B50;
+  --cedar-smoke-75: #A89487;
+  --cedar-smoke-100: #CFC6BA;
+  --gradient-cedar-smoke: linear-gradient(180deg, var(--cedar-smoke-0) 0%, var(--cedar-smoke-25) 25%, var(--cedar-smoke-50) 50%, var(--cedar-smoke-75) 75%, var(--cedar-smoke-100) 100%);
+
+  /* 03/20 Moon Haze (film grain) */
+  --moon-haze-0: #3A404E;
+  --moon-haze-25: #A19D98;
+  --moon-haze-50: #E2D8C7;
+  --moon-haze-75: #747883;
+  --moon-haze-100: #232836;
+  --gradient-moon-haze: linear-gradient(180deg, var(--moon-haze-0) 0%, var(--moon-haze-25) 25%, var(--moon-haze-50) 50%, var(--moon-haze-75) 75%, var(--moon-haze-100) 100%);
+
+  /* 04/20 Kyoto Dusk (digits) */
+  --kyoto-dusk-0: #0A1633;
+  --kyoto-dusk-25: #1E306E;
+  --kyoto-dusk-50: #8294A8;
+  --kyoto-dusk-75: #EBAE7E;
+  --kyoto-dusk-100: #E66C27;
+  --gradient-kyoto-dusk: linear-gradient(180deg, var(--kyoto-dusk-0) 0%, var(--kyoto-dusk-25) 25%, var(--kyoto-dusk-50) 50%, var(--kyoto-dusk-75) 75%, var(--kyoto-dusk-100) 100%);
+
+  /* 05/20 Harbor Dawn (ring halftone) */
+  --harbor-dawn-0: #0F1A30;
+  --harbor-dawn-25: #263953;
+  --harbor-dawn-50: #62687C;
+  --harbor-dawn-75: #B28887;
+  --harbor-dawn-100: #D8A89E;
+  --gradient-harbor-dawn: linear-gradient(180deg, var(--harbor-dawn-0) 0%, var(--harbor-dawn-25) 25%, var(--harbor-dawn-50) 50%, var(--harbor-dawn-75) 75%, var(--harbor-dawn-100) 100%);
+
+  /* 06/20 Moss Light (engraving) */
+  --moss-light-0: #DFE3D3;
+  --moss-light-25: #A6B79C;
+  --moss-light-50: #5D765D;
+  --moss-light-75: #223225;
+  --moss-light-100: #090D0A;
+  --gradient-moss-light: linear-gradient(180deg, var(--moss-light-0) 0%, var(--moss-light-25) 25%, var(--moss-light-50) 50%, var(--moss-light-75) 75%, var(--moss-light-100) 100%);
+
+  /* 07/20 Yuzu Grove (triangle dots) */
+  --yuzu-grove-0: #F3EFD2;
+  --yuzu-grove-25: #E9DEA1;
+  --yuzu-grove-50: #CFC770;
+  --yuzu-grove-75: #99A464;
+  --yuzu-grove-100: #5B6E38;
+  --gradient-yuzu-grove: linear-gradient(180deg, var(--yuzu-grove-0) 0%, var(--yuzu-grove-25) 25%, var(--yuzu-grove-50) 50%, var(--yuzu-grove-75) 75%, var(--yuzu-grove-100) 100%);
+
+  /* 08/20 Aurora Field (LED matrix) */
+  --aurora-field-0: #8AAEDB;
+  --aurora-field-25: #9BC79F;
+  --aurora-field-50: #487F48;
+  --aurora-field-75: #0F271A;
+  --aurora-field-100: #050807;
+  --gradient-aurora-field: linear-gradient(180deg, var(--aurora-field-0) 0%, var(--aurora-field-25) 25%, var(--aurora-field-50) 50%, var(--aurora-field-75) 75%, var(--aurora-field-100) 100%);
+
+  /* 09/20 Sage Horizon (hex dots) */
+  --sage-horizon-0: #0E1A31;
+  --sage-horizon-25: #2B4872;
+  --sage-horizon-50: #7C9FC4;
+  --sage-horizon-75: #9DB887;
+  --sage-horizon-100: #6F9058;
+  --gradient-sage-horizon: linear-gradient(180deg, var(--sage-horizon-0) 0%, var(--sage-horizon-25) 25%, var(--sage-horizon-50) 50%, var(--sage-horizon-75) 75%, var(--sage-horizon-100) 100%);
+
+  /* 10/20 Kelp Forest (fluted glass) */
+  --kelp-forest-0: #06130F;
+  --kelp-forest-25: #15332F;
+  --kelp-forest-50: #51664D;
+  --kelp-forest-75: #A5A36E;
+  --kelp-forest-100: #E3D7A4;
+  --gradient-kelp-forest: linear-gradient(180deg, var(--kelp-forest-0) 0%, var(--kelp-forest-25) 25%, var(--kelp-forest-50) 50%, var(--kelp-forest-75) 75%, var(--kelp-forest-100) 100%);
+
+  /* 11/20 Low Tide (wave lines) */
+  --low-tide-0: #C8D5C7;
+  --low-tide-25: #86B1AC;
+  --low-tide-50: #3E767E;
+  --low-tide-75: #173C4A;
+  --low-tide-100: #0A1A24;
+  --gradient-low-tide: linear-gradient(180deg, var(--low-tide-0) 0%, var(--low-tide-25) 25%, var(--low-tide-50) 50%, var(--low-tide-75) 75%, var(--low-tide-100) 100%);
+
+  /* 12/20 Fuji Morning (contour bands) */
+  --fuji-morning-0: #F4EAE2;
+  --fuji-morning-25: #ECC8B8;
+  --fuji-morning-50: #C0B7BE;
+  --fuji-morning-75: #7989A7;
+  --fuji-morning-100: #3E5079;
+  --gradient-fuji-morning: linear-gradient(180deg, var(--fuji-morning-0) 0%, var(--fuji-morning-25) 25%, var(--fuji-morning-50) 50%, var(--fuji-morning-75) 75%, var(--fuji-morning-100) 100%);
+
+  /* 13/20 Snow Country (ascii) */
+  --snow-country-0: #D6DADF;
+  --snow-country-25: #C7CDD4;
+  --snow-country-50: #9BA2AC;
+  --snow-country-75: #596068;
+  --snow-country-100: #252A32;
+  --gradient-snow-country: linear-gradient(180deg, var(--snow-country-0) 0%, var(--snow-country-25) 25%, var(--snow-country-50) 50%, var(--snow-country-75) 75%, var(--snow-country-100) 100%);
+
+  /* 14/20 Lantern Dusk (braille) */
+  --lantern-dusk-0: #28344F;
+  --lantern-dusk-25: #85637A;
+  --lantern-dusk-50: #C1AC9A;
+  --lantern-dusk-75: #BDA6A3;
+  --lantern-dusk-100: #8E939E;
+  --gradient-lantern-dusk: linear-gradient(180deg, var(--lantern-dusk-0) 0%, var(--lantern-dusk-25) 25%, var(--lantern-dusk-50) 50%, var(--lantern-dusk-75) 75%, var(--lantern-dusk-100) 100%);
+
+  /* 15/20 Tottori Dunes (mezzotint) */
+  --tottori-dunes-0: #1A284A;
+  --tottori-dunes-25: #476285;
+  --tottori-dunes-50: #B2B4AF;
+  --tottori-dunes-75: #CCA371;
+  --tottori-dunes-100: #A9733F;
+  --gradient-tottori-dunes: linear-gradient(180deg, var(--tottori-dunes-0) 0%, var(--tottori-dunes-25) 25%, var(--tottori-dunes-50) 50%, var(--tottori-dunes-75) 75%, var(--tottori-dunes-100) 100%);
+
+  /* 16/20 Autumn Ridge (diamond dots) */
+  --autumn-ridge-0: #24160F;
+  --autumn-ridge-25: #5D2E1C;
+  --autumn-ridge-50: #A45631;
+  --autumn-ridge-75: #D38D5C;
+  --autumn-ridge-100: #EAC08C;
+  --gradient-autumn-ridge: linear-gradient(180deg, var(--autumn-ridge-0) 0%, var(--autumn-ridge-25) 25%, var(--autumn-ridge-50) 50%, var(--autumn-ridge-75) 75%, var(--autumn-ridge-100) 100%);
+
+  /* 17/20 Persimmon Haze (Bayer dither) */
+  --persimmon-haze-0: #C4CCD3;
+  --persimmon-haze-25: #D3BEB8;
+  --persimmon-haze-50: #E0A68F;
+  --persimmon-haze-75: #E28058;
+  --persimmon-haze-100: #D4553B;
+  --gradient-persimmon-haze: linear-gradient(180deg, var(--persimmon-haze-0) 0%, var(--persimmon-haze-25) 25%, var(--persimmon-haze-50) 50%, var(--persimmon-haze-75) 75%, var(--persimmon-haze-100) 100%);
+
+  /* 18/20 Plum Ember (pixel dither) */
+  --plum-ember-0: #2A0E16;
+  --plum-ember-25: #8F302B;
+  --plum-ember-50: #B8866C;
+  --plum-ember-75: #8CB8C4;
+  --plum-ember-100: #D8D3DC;
+  --gradient-plum-ember: linear-gradient(180deg, var(--plum-ember-0) 0%, var(--plum-ember-25) 25%, var(--plum-ember-50) 50%, var(--plum-ember-75) 75%, var(--plum-ember-100) 100%);
+
+  /* 19/20 Shrine Gate (CRT scanlines) */
+  --shrine-gate-0: #10121E;
+  --shrine-gate-25: #2D1827;
+  --shrine-gate-50: #7C2D32;
+  --shrine-gate-75: #C57871;
+  --shrine-gate-100: #E2D3CE;
+  --gradient-shrine-gate: linear-gradient(180deg, var(--shrine-gate-0) 0%, var(--shrine-gate-25) 25%, var(--shrine-gate-50) 50%, var(--shrine-gate-75) 75%, var(--shrine-gate-100) 100%);
+
+  /* 20/20 Red Horizon (halftone) */
+  --red-horizon-0: #0C0B0C;
+  --red-horizon-25: #7A2621;
+  --red-horizon-50: #D7585E;
+  --red-horizon-75: #EEB0BD;
+  --red-horizon-100: #C2C8CD;
+  --gradient-red-horizon: linear-gradient(180deg, var(--red-horizon-0) 0%, var(--red-horizon-25) 25%, var(--red-horizon-50) 50%, var(--red-horizon-75) 75%, var(--red-horizon-100) 100%);
+}

@@ -56,8 +56,8 @@ HTML and text pages, from external files and inline.
 
 Open the request console at [http://localhost:8081/](http://localhost:8081/).
 The responsive UI shows each request and response with raw HTTP-style details,
-a collapsible live-routes panel, filter/pause/clear controls, HAR export, light
-and dark themes, and a Help dialog that explains those controls.
+a collapsible live-routes panel, filter/pause/clear controls, HAR export, a theme
+picker (twenty light and dark color palettes), and a Help dialog that explains those controls.
 
 To populate the console during UI development, start the server with
 `examples/user.http`, then run this Bash/curl script in another terminal:
@@ -89,7 +89,7 @@ mock serve examples/matching/*.http
   <img alt="Admin UI: traffic log and routes on the left, the selected request and its response on the right" src="web.png">
 </picture>
 
-*The admin UI populated with `examples/send-requests.sh`, showing a successful POST request and its response. It follows the system light or dark theme; the toolbar switches it.*
+*The admin UI populated with `examples/send-requests.sh`, showing a successful POST request and its response. It follows the system light or dark theme until you pick a theme in the toolbar.*
 
 You can also pipe a request file through stdin:
 

@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- The admin UI's light/dark toggle is now a theme picker of twenty color palettes (`internal/ui/static/gradients.css`), each light or dark, that tint the panels and accent and show their gradient behind the panels and under the toolbar. The choice is saved in a `mock-theme` cookie; until then the system color scheme picks Harbor Dawn (dark) or Snow Country (light).
+
 ## v0.8.0 - 2026-11-22
 
 The server moves to `mock serve`, and new `mock send`, `mock client` and `mock help` subcommands are added. See the **Breaking** entry: `mock <file>` and `cat file | mock` must now be written `mock serve <file>` and `cat file | mock serve`.

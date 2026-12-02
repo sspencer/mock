@@ -16,6 +16,7 @@ import { MAX_PINNED, MAX_RECENT, PINNED_KEY, RECENT_KEY, filterFromHash, hashWit
 import { switchBadge, switchFields, switchPayload } from './switches.mjs';
 import { parseRouteSheet, renderRouteSheet } from './routesheet.mjs';
 import { highlightMessage, tokenClass } from './highlight.mjs';
+import { THEMES, defaultTheme, themeCookie, themeFromCookie } from './themes.mjs';
 
 const MOCK_CONFIG = JSON.parse(document.getElementById("mock-config").textContent);
 const MAX_EVENTS = MOCK_CONFIG.logSize || 1000;
@@ -26,8 +27,7 @@ const routePort = (route) => route?.port || MOCK_CONFIG.mockPort;
 // Hosts and ports only distinguish traffic when mock listens on more than one port.
 const multiPort = Boolean(MOCK_CONFIG.multiPort);
 
-const themeToggle = document.getElementById('themeToggle');
-const themeToggleLabel = document.getElementById('themeToggleLabel');
+const themeSelect = document.getElementById('themeSelect');
 const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
 const requestTableBody = document.getElementById('requestTableBody');
 const requestTable = requestTableBody.closest('table');
@@ -164,15 +164,10 @@ function scheduleRender() {
 }
 
 function setTheme(theme) {
-    if (theme === 'dark') {
-        document.documentElement.setAttribute('data-theme', 'dark');
-        themeToggleLabel.textContent = 'Light';
-        preferences.set('theme', 'dark');
-    } else {
-        document.documentElement.removeAttribute('data-theme');
-        themeToggleLabel.textContent = 'Dark';
-        preferences.set('theme', 'light');
-    }
+    const root = document.documentElement;
+    if (theme.dark) root.setAttribute('data-theme', 'dark'); else root.removeAttribute('data-theme');
+    root.setAttribute('data-palette', theme.id);
+    themeSelect.value = theme.id;
 }
 
 function setRoutesCollapsed(collapsed) {
@@ -183,14 +178,8 @@ function setRoutesCollapsed(collapsed) {
     preferences.set('routesCollapsed', collapsed ? 'true' : 'false');
 }
 
-const savedTheme = preferences.get('theme');
-if (savedTheme === 'dark') {
-    setTheme('dark');
-} else if (savedTheme === 'light') {
-    setTheme('light');
-} else if (prefersDarkScheme.matches) {
-    setTheme('dark');
-}
+themeSelect.replaceChildren(...THEMES.map(theme => Object.assign(document.createElement('option'), { value: theme.id, textContent: theme.name })));
+setTheme(themeFromCookie(document.cookie) || defaultTheme(prefersDarkScheme.matches));
 setRoutesCollapsed(preferences.get('routesCollapsed') === 'true');
 routeGroup.value = GROUPINGS.includes(preferences.get('routeGroup')) ? preferences.get('routeGroup') : '';
 routeSearch.addEventListener('input', renderRoutes);
@@ -206,12 +195,10 @@ routeGroup.addEventListener('change', () => {
     renderRoutes();
 });
 
-themeToggle.addEventListener('click', () => {
-    if (document.documentElement.getAttribute('data-theme') === 'dark') {
-        setTheme('light');
-    } else {
-        setTheme('dark');
-    }
+themeSelect.addEventListener('change', () => {
+    const theme = THEMES.find(t => t.id === themeSelect.value);
+    setTheme(theme);
+    document.cookie = themeCookie(theme.id);
 });
 
 const source = new EventSource('events');

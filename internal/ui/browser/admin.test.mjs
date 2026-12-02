@@ -240,22 +240,31 @@ function contrast() {
     };
     const style = getComputedStyle(document.body);
     const fg = luminance(parse(style.color)), bg = luminance(parse(style.backgroundColor));
-    return { ratio: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05), background: bg, theme: document.documentElement.getAttribute('data-theme') || 'light', label: document.getElementById('themeToggleLabel').textContent };
+    return { ratio: (Math.max(fg, bg) + 0.05) / (Math.min(fg, bg) + 0.05), background: bg, theme: document.documentElement.getAttribute('data-theme') || 'light', palette: document.documentElement.getAttribute('data-palette'), selected: document.getElementById('themeSelect').value };
 }
 
-uiTest('dark mode follows the system and the toggle, with readable text', { colorScheme: 'dark' }, async (page) => {
+const pickTheme = (id) => { const select = document.getElementById('themeSelect'); select.value = id; select.dispatchEvent(new Event('change')); };
+
+uiTest('dark mode follows the system and the theme picker, with readable text', { colorScheme: 'dark' }, async (page) => {
     let theme = await page.evaluate(contrast);
     assert.equal(theme.theme, 'dark', 'a dark system preference starts in dark mode');
     assert.ok(theme.background < 0.05, 'the dark background is dark');
     assert.ok(theme.ratio >= 7, `dark text contrast ${theme.ratio.toFixed(1)}`);
-    await page.click('#themeToggle');
+    assert.equal(theme.selected, 'harbor-dawn');
+    await page.evaluate(pickTheme, 'yuzu-grove');
     theme = await page.evaluate(contrast);
     assert.equal(theme.theme, 'light');
-    assert.equal(theme.label, 'Dark');
     assert.ok(theme.background > 0.6, 'the light background is light');
     assert.ok(theme.ratio >= 7, `light text contrast ${theme.ratio.toFixed(1)}`);
     await page.reload();
     assert.equal((await page.evaluate(contrast)).theme, 'light', 'the chosen theme overrides the system preference');
+    for (const id of ['indigo-hour', 'persimmon-haze']) {
+        await page.evaluate(pickTheme, id);
+        await page.reload();
+        theme = await page.evaluate(contrast);
+        assert.deepEqual([theme.palette, theme.selected], [id, id], 'the palette is remembered');
+        assert.ok(theme.ratio >= 7, `${id} text contrast ${theme.ratio.toFixed(1)}`);
+    }
 });
 
 uiTest('help opens as a modal dialog and closes with Escape', {}, async (page) => {
