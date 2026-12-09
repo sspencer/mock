@@ -29,7 +29,7 @@ FISH_COMPLETION_DIR ?= $(PREFIX)/share/fish/vendor_completions.d
 .PHONY: all help \
 	build install install-man install-completions install-completions-bash install-completions-zsh install-completions-fish install-all uninstall clean \
 	fmt fmt-check vet lint vulncheck \
-	test test-race test-cover test-ui test-browser verify check bench fuzz \
+	test test-race test-cover test-ui test-browser ui-snap smoke verify check bench fuzz \
 	mod update \
 	docs docs-serve \
 	release-files docker run dockerize dev
@@ -88,7 +88,7 @@ uninstall: ## Remove installed binary, man page, and shell completions
 clean: ## Remove built binaries, coverage reports, and generated site/release files
 	rm -rf "$(BUILD_BIN)" "$(BUILD_DIR)/$(APP_NAME).1" \
 		"$(BUILD_DIR)/$(APP_NAME).bash" "$(BUILD_DIR)/_$(APP_NAME)" "$(BUILD_DIR)/$(APP_NAME).fish" \
-		"$(BUILD_DIR)/coverage.out" "$(BUILD_DIR)/site" "$(RELEASE_FILES)" "$(INSTALL_BIN)"
+		"$(BUILD_DIR)/coverage.out" "$(BUILD_DIR)/site" "$(BUILD_DIR)/ui-snap" "$(RELEASE_FILES)" "$(INSTALL_BIN)"
 
 ##@ Quality & Formatting
 
@@ -102,7 +102,11 @@ vet: ## Run go vet
 	$(GO) vet $(PKG)
 
 lint: ## Run golangci-lint
-	golangci-lint run --config=~/.golangci.yaml $(PKG)
+	@if [ -f "$$HOME/.golangci.yaml" ]; then \
+		golangci-lint run --config="$$HOME/.golangci.yaml" $(PKG); \
+	else \
+		golangci-lint run $(PKG); \
+	fi
 
 # Pin the scanner independently of runtime dependencies.
 vulncheck: ## Run govulncheck for known dependency vulnerabilities
@@ -129,6 +133,12 @@ test-ui: ## Run admin UI JavaScript unit tests (Node 22+)
 # set CHROME_BIN to choose one).
 test-browser: ## Run admin UI tests in headless Chrome
 	node --test internal/ui/browser/*.test.mjs
+
+ui-snap: ## Capture desktop and mobile admin UI screenshots into build/ui-snap
+	node internal/ui/browser/snap.mjs
+
+smoke: ## Run end-to-end smoke test against a freshly built mock binary
+	bash .claude/skills/smoke/smoke.sh
 
 verify: fmt-check vet test test-ui ## Run format check, vet, Go tests, and UI tests (CI)
 

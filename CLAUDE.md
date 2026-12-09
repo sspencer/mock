@@ -12,6 +12,8 @@ make fmt           # format Go files (verify never rewrites)
 make test          # Go tests only
 make test-ui       # node --test internal/ui/tests/*.test.mjs (Node 22+, no deps)
 make test-browser  # headless Chrome UI tests in internal/ui/browser/ (skipped without Chrome; CHROME_BIN)
+make ui-snap       # capture desktop/mobile/dark admin UI screenshots into build/ui-snap/ (SNAP_DIR, SNAP_THEME)
+make smoke         # real-binary end-to-end smoke test (.claude/skills/smoke/smoke.sh)
 make docs          # build the docs site (MkDocs, strict: broken links/anchors fail); make docs-serve previews it
 go test -race ./...                         # also run before pushing
 go test ./mockhttp -run TestName            # single Go test
