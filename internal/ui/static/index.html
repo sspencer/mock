@@ -5,11 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" href="favicon.ico" sizes="32x32" />
     <link rel="icon" href="favicon.svg" type="image/svg+xml" />
-    <meta name="theme-color" content="#b9cde2" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0e1826" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#131c2e" media="(prefers-color-scheme: dark)" />
     <title>Mock Server</title>
-    <link rel="stylesheet" href="gradients.css?v=20261202-palettes" />
-    <link rel="stylesheet" href="style.css?v=20261202-palettes" />
+    <link rel="stylesheet" href="gradients.css?v=20261211-console" />
+    <link rel="stylesheet" href="style.css?v=20261211-console" />
 </head>
 <body>
 <svg class="icon-sprite" aria-hidden="true">
@@ -26,22 +26,34 @@
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-duplicate" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h8"/></symbol>
+    <symbol id="i-activity" viewBox="0 0 24 24"><path d="M2 12h5l3.4-9 4.2 18 3.1-9H22"/></symbol>
+    <symbol id="i-routes" viewBox="0 0 24 24"><circle cx="5" cy="18" r="2.5"/><circle cx="19" cy="6" r="2.5"/><path d="M7.5 18H17a3 3 0 0 0 0-6H7a3 3 0 0 1 0-6h9.5"/></symbol>
+    <symbol id="i-inspect" viewBox="0 0 24 24"><path d="M3 8V5q0-2 2-2h3m8 0h3q2 0 2 2v3m0 8v3q0 2-2 2h-3m-8 0H5q-2 0-2-2v-3"/><circle cx="11" cy="11" r="4"/><path d="m14 14 3 3"/></symbol>
+    <symbol id="i-up" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+    <symbol id="i-down" viewBox="0 0 24 24"><path d="M19 5 5 19M5 6v13h13"/></symbol>
+    <symbol id="i-send" viewBox="0 0 24 24"><path d="m3 10 18-7-7 18-3-8zM11 13 21 3"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-group" viewBox="0 0 24 24"><path d="M3 6h18M3 12h13M3 18h8"/></symbol>
 </svg>
 <main class="app-shell">
     <header class="topbar">
         <div class="brand-lockup">
-            <svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><rect x="0.5" y="0.5" width="23" height="23" rx="5.5"/><path d="M9.5 12h5"/><circle cx="7.25" cy="12" r="2.25"/><circle class="brand-mark-end" cx="16.75" cy="12" r="2.25"/></svg>
+            <svg class="brand-mark" aria-hidden="true" viewBox="0 0 36 36"><rect width="36" height="36" rx="10" fill="currentColor"/><path d="m7 13 11-6 11 6-11 6z" fill="white"/><path d="m8 18 10 5.5L28 18M8 23l10 5.5L28 23" fill="none" stroke="white" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.3"/></svg>
             <h1>mock</h1>
+            <span id="mockAddress" class="mock-address" hidden></span>
             <p class="status-line"><span class="live-pip" aria-hidden="true"></span><span id="streamStatus" role="status">Connecting</span></p>
         </div>
         <div class="topbar-actions" role="toolbar" aria-label="Console controls">
-            <button id="pauseButton" class="clear-button" type="button" aria-label="Pause request log" aria-pressed="false">
+            <button id="pauseButton" title="Pause request log" class="clear-button" type="button" aria-label="Pause request log" aria-pressed="false">
                 <svg class="icon icon-pause" aria-hidden="true"><use href="#i-pause"/></svg><svg class="icon icon-play" aria-hidden="true"><use href="#i-play"/></svg><span class="button-label">Pause</span>
             </button>
-            <button id="exportButton" class="clear-button" type="button" aria-label="Export request log as HAR">
+            <button id="exportButton" title="Export request log as HAR" class="clear-button" type="button" aria-label="Export request log as HAR">
                 <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg><span class="button-label">Export HAR</span>
             </button>
-            <select id="themeSelect" class="theme-select" aria-label="Color theme"></select>
+            <label class="theme-picker">
+                <span class="theme-swatch" aria-hidden="true"></span>
+                <select id="themeSelect" class="theme-select" aria-label="Color theme" title="Color theme"></select>
+            </label>
             <button id="helpButton" class="clear-button icon-button" type="button" aria-label="Help" aria-haspopup="dialog" aria-controls="helpDialog"><svg class="icon" aria-hidden="true"><use href="#i-help"/></svg></button>
         </div>
     </header>
@@ -51,49 +63,56 @@
     </section>
     <section id="workspace" class="workspace" aria-label="Request log workspace">
         <section id="requestPanel" class="request-panel" aria-label="All requests">
-            <div class="panel-header">
-                <div class="panel-heading">
-                    <div class="panel-title-line">
-                        <h2>Traffic</h2>
-                        <span id="requestCount" class="count-display" aria-label="0 requests">0 of 1000</span>
+            <section class="traffic-panel" aria-label="Traffic">
+                <div class="panel-header">
+                    <div class="panel-heading">
+                        <div class="panel-title-line">
+                            <h2><svg class="icon" aria-hidden="true"><use href="#i-activity"/></svg>Traffic</h2>
+                            <span id="requestCount" class="count-display" aria-label="0 requests">0 of 1000</span>
+                        </div>
+                    </div>
+                    <div class="panel-actions">
+                        <button id="copyUnmatchedButton" class="clear-button" type="button" title="Copy a draft .http section for each distinct method and path no route matched" aria-label="Copy unmatched as routes"><svg class="icon" aria-hidden="true"><use href="#i-duplicate"/></svg><svg class="icon icon-check" aria-hidden="true"><use href="#i-check"/></svg><span id="copyUnmatchedLabel" aria-live="polite">Copy unmatched as routes</span></button>
+                        <button id="clearRequestsButton" class="clear-button danger-button" type="button" aria-label="Clear log" title="Clear traffic in every connected tab"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Clear log</span></button>
+                    </div>
+                    <div class="filter-control">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input id="filterInput" class="filter-input" type="search" list="filterSuggestions" placeholder="Filter requests by method, status, path…" aria-label="Filter requests by status class, method, route, match state or text" />
+                        <datalist id="filterSuggestions"></datalist>
+                        <button id="pinFilterButton" class="pin-filter-button" type="button" aria-pressed="false" aria-label="Pin filter" title="Pin this filter to the suggestions" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
+                        <span class="key-hint" aria-hidden="true">/</span>
+                    </div>
+                    <p id="clearError" class="clear-error" role="alert" hidden></p>
+                </div>
+
+                <div class="table-container" id="trafficContainer">
+                    <table aria-label="Request log">
+                        <thead>
+                          <tr>
+                            <th scope="col">Time</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Request</th>
+                            <th class="duration" scope="col">Duration</th>
+                          </tr>
+                        </thead>
+                        <tbody id="requestTableBody"></tbody>
+                    </table>
+                    <div class="traffic-empty" id="trafficEmpty">
+                        <svg viewBox="0 0 180 44" aria-hidden="true">
+                            <path d="M2 22h56m64 0h56" stroke-dasharray="1 5" opacity=".5"/>
+                            <path d="M55 22h14l5-8 7 16 9-26 9 36 8-22 4 4h14"/>
+                        </svg>
+                        <strong id="trafficEmptyTitle">Waiting for requests</strong>
+                        <span id="trafficEmptyHint">Send a request to the mock server to see it here.</span>
                     </div>
                 </div>
-                <div class="panel-actions">
-                    <button id="copyUnmatchedButton" class="clear-button" type="button" title="Copy a draft .http section for each distinct method and path no route matched">Copy unmatched as routes</button>
-                    <button id="clearRequestsButton" class="clear-button danger-button" type="button" title="Clear traffic in every connected tab"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg><span>Clear log</span></button>
-                </div>
-                <label class="filter-control">
-                    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-                    <input id="filterInput" class="filter-input" type="search" list="filterSuggestions" placeholder="Filter: 4xx, unmatched, POST, route:Name, text" aria-label="Filter requests by status class, method, route, match state or text" />
-                    <datalist id="filterSuggestions"></datalist>
-                    <button id="pinFilterButton" class="pin-filter-button" type="button" aria-pressed="false" aria-label="Pin filter" title="Pin this filter to the suggestions" disabled><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5l2.6 5.3 5.9.9-4.25 4.1 1 5.8L12 16.9l-5.25 2.7 1-5.8L3.5 9.7l5.9-.9z"/></svg></button>
-                    <span class="key-hint" aria-hidden="true">/</span>
-                </label>
-                <p id="clearError" class="clear-error" role="alert" hidden></p>
-            </div>
-
-            <div class="table-container" id="trafficContainer">
-                <table aria-label="Request log">
-                    <thead>
-                      <tr>
-                        <th scope="col">Time</th>
-                        <th scope="col">Status</th>
-                        <th scope="col">Request</th>
-                      </tr>
-                    </thead>
-                    <tbody id="requestTableBody">
-                    <tr>
-                        <td colspan="3" class="empty-state">No requests yet. Send one to the mock port and it shows up here.</td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
+            </section>
             <div id="routesSplitter" class="splitter horizontal" role="separator" aria-label="Resize traffic and routes panels" aria-orientation="horizontal" aria-controls="trafficContainer routesPanel" tabindex="0"></div>
             <section id="routesPanel" class="routes-panel" aria-label="Configured routes">
                 <div class="panel-header compact">
                     <div class="panel-heading">
                         <div class="panel-title-line">
-                            <h2>Routes</h2>
+                            <h2><svg class="icon" aria-hidden="true"><use href="#i-routes"/></svg>Routes</h2>
                             <span id="routeCount" class="count-display compact-count" aria-label="Loading routes">—</span>
                         </div>
                     </div>
@@ -105,13 +124,19 @@
                     </div>
                 </div>
                 <div class="routes-tools">
-                    <input id="routeSearch" class="route-search" type="search" placeholder="Find routes" aria-label="Find routes by method, path, name, file or tag" autocomplete="off" spellcheck="false" />
-                    <select id="routeGroup" class="route-group-select" aria-label="Group routes">
-                        <option value="">No groups</option>
-                        <option value="file">By file</option>
-                        <option value="port">By port</option>
-                        <option value="tag">By tag</option>
-                    </select>
+                    <label class="route-filter">
+                        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+                        <input id="routeSearch" class="route-search" type="search" placeholder="Find routes…" aria-label="Find routes by method, path, name, file or tag" autocomplete="off" spellcheck="false" />
+                    </label>
+                    <label class="group-picker">
+                        <svg class="icon" aria-hidden="true"><use href="#i-group"/></svg>
+                        <select id="routeGroup" class="route-group-select" aria-label="Group routes">
+                            <option value="">No groups</option>
+                            <option value="file">By file</option>
+                            <option value="port">By port</option>
+                            <option value="tag">By tag</option>
+                        </select>
+                    </label>
                 </div>
                 <ul id="routesList" class="routes-list">
                     <li class="empty-state">Loading routes…</li>
@@ -124,26 +149,70 @@
             <div class="inspector-header">
                 <button id="backToList" class="clear-button mobile-back" type="button"><svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg><span>Back to traffic &amp; routes</span></button>
             </div>
+            <section class="inspector-empty" id="inspectorEmpty" hidden>
+                <div class="panel-header"><h2><svg class="icon" aria-hidden="true"><use href="#i-inspect"/></svg>Inspector</h2></div>
+                <div class="inspector-intro">
+                    <div class="stack-art" aria-hidden="true">
+                        <svg viewBox="0 0 300 174" fill="none" stroke-linejoin="round" stroke-linecap="round">
+                            <defs>
+                                <linearGradient id="layer" x2="1" y2="1">
+                                    <stop stop-color="var(--surface)"/>
+                                    <stop offset="1" stop-color="var(--layer-tint)"/>
+                                </linearGradient>
+                                <linearGradient id="lid" x2="1" y2="1">
+                                    <stop stop-color="var(--layer-highlight)"/>
+                                    <stop offset="1" stop-color="var(--accent)"/>
+                                </linearGradient>
+                                <path id="plate" d="M143 16q7-4 14 0l52 27q9 5 0 10l-52 27q-7 4-14 0L91 53q-9-5 0-10Z"/>
+                                <g id="module" stroke="var(--layer-edge)" stroke-width="1.4">
+                                    <path fill="var(--layer-tint)" d="M86.5 48v9q0 3 5 6l51.5 27q7 4 14 0l51.5-27q5-3 5-6v-9"/>
+                                    <use href="#plate" fill="url(#layer)"/>
+                                    <path d="m99 62 12 6m5 2.5 2 1M194 65l6-3" stroke="var(--accent)" stroke-width="2"/>
+                                </g>
+                            </defs>
+                            <g stroke="currentColor" stroke-width="1.4">
+                                <path d="M42 54h14l61 32M183 86l61-32h14M31 116h27l42-22m100 0 42 22h27" stroke-dasharray="3 5"/>
+                                <circle cx="38" cy="54" r="3"/><circle cx="262" cy="54" r="3"/>
+                                <circle cx="27" cy="116" r="3"/><circle cx="273" cy="116" r="3"/>
+                                <path d="M68 77h8m-4-4v8m147 52h8m-4-4v8m-19-111h6m-3-3v6M80 129h6m-3-3v6"/>
+                            </g>
+                            <use href="#plate" y="78" fill="var(--accent)" opacity=".09"/>
+                            <use href="#module" y="61"/>
+                            <use href="#module" y="33"/>
+                            <use href="#plate" y="10" fill="var(--accent)"/>
+                            <use href="#plate" y="4" fill="url(#lid)" stroke="var(--accent)" stroke-width="1.5"/>
+                            <path d="m136 44-13 8 13 8m28-16 13 8-13 8m-20 5 12-26" stroke="var(--accent-ink)" stroke-width="3.6"/>
+                        </svg>
+                    </div>
+                    <h3>Nothing selected</h3>
+                    <p>Select a request or route to inspect its details.</p>
+                    <div class="shortcuts">
+                        <span><kbd>↑</kbd><kbd>↓</kbd> Navigate traffic</span>
+                        <span><kbd>/</kbd> Filter requests</span>
+                    </div>
+                </div>
+            </section>
             <section id="exchangeView" class="detail-panel" aria-label="Request and response details">
                 <div class="detail-section">
                     <div class="panel-header">
-                        <h2 id="requestTitle" tabindex="-1">Request</h2>
+                        <h2 id="requestTitle" tabindex="-1"><svg class="icon" aria-hidden="true"><use href="#i-up"/></svg>Request</h2>
                         <div class="detail-actions" role="group" aria-label="Request display">
                             <span class="segmented">
                                 <button id="requestPretty" class="clear-button" type="button" aria-pressed="true">Pretty</button>
                                 <button id="requestRaw" class="clear-button" type="button" aria-pressed="false">Raw</button>
                             </span>
-                            <button id="copyRequestBody" class="clear-button" type="button" disabled>Copy body</button>
-                            <button id="copyCurlButton" class="clear-button" type="button" disabled>Copy cURL</button>
-                            <select id="copyAsSelect" class="route-group-select copy-as-select" aria-label="Copy the request in another format" disabled>
-                                <option value="">Copy as…</option>
-                                <option value="fetch">fetch</option>
-                                <option value="httpie">HTTPie</option>
-                                <option value="go">Go net/http</option>
-                                <option value="http">REST Client</option>
-                            </select>
-                            <button id="copyRouteDraftButton" class="clear-button" type="button" title="Copy a draft .http section that would answer this request" hidden>Copy as route</button>
-                            <button id="resendButton" class="clear-button" type="button" title="Edit and send this request again through the admin server" aria-controls="resendForm" aria-expanded="false" hidden>Resend</button>
+                            <button id="copyMenuButton" class="clear-button" type="button" popovertarget="copyMenu"><svg class="icon" aria-hidden="true"><use href="#i-duplicate"/></svg>Copy<svg class="icon" aria-hidden="true"><use href="#i-chevron-down"/></svg></button>
+                            <div id="copyMenu" class="copy-menu" popover role="group" aria-label="Copy request">
+                                <button id="copyRequestBody" type="button" disabled>Copy body</button>
+                                <button id="copyCurlButton" type="button" disabled>Copy cURL</button>
+                                <button id="copyRouteDraftButton" type="button" hidden>Copy as route</button>
+                                <hr />
+                                <button type="button" data-format="fetch">Copy as fetch</button>
+                                <button type="button" data-format="httpie">Copy as HTTPie</button>
+                                <button type="button" data-format="go">Copy as Go net/http</button>
+                                <button type="button" data-format="http">Copy as REST Client</button>
+                            </div>
+                            <button id="resendButton" class="clear-button" type="button" title="Edit and send this request again through the admin server" aria-controls="resendForm" aria-expanded="false" hidden><svg class="icon" aria-hidden="true"><use href="#i-send"/></svg>Resend</button>
                             <button id="compareButton" class="clear-button" type="button" hidden>Compare…</button>
                         </div>
                     </div>
@@ -172,7 +241,7 @@
                 <div id="exchangeSplitter" class="splitter horizontal" role="separator" aria-label="Resize request and response panels" aria-orientation="horizontal" aria-controls="requestDetails responseDetails" tabindex="0"></div>
                 <div class="detail-section">
                     <div class="panel-header compact">
-                        <h2>Response</h2>
+                        <h2><svg class="icon" aria-hidden="true"><use href="#i-down"/></svg>Response</h2>
                         <div class="detail-actions" role="group" aria-label="Response display">
                             <span class="segmented">
                                 <button id="responsePretty" class="clear-button" type="button" aria-pressed="true">Pretty</button>
@@ -313,7 +382,7 @@
                 <dd>Collapses the routes list to give the request log more vertical space. The choice is remembered in this browser.</dd>
             </div>
             <div><dt>Resize panels</dt><dd>Drag a divider to resize adjacent panels. Focus a divider and use arrow keys (Shift for larger steps), Home or End. Double-click restores its default size. Sizes are remembered.</dd></div>
-            <div><dt>Inspect &amp; copy</dt><dd>Pretty formats valid JSON; Raw preserves captured content. Copy body copies the captured text (or base64 for binary data). Copy cURL creates a shell-quoted command for complete text requests; Copy as… gives the same request as fetch, HTTPie, Go net/http or a REST Client request. Captured credentials are included unless mock runs with -R (--redact), which masks them before they are logged.</dd></div>
+            <div><dt>Inspect &amp; copy</dt><dd>Pretty formats valid JSON; Raw preserves captured content. Copy body copies the captured text (or base64 for binary data). Copy cURL creates a shell-quoted command for complete text requests; The Copy menu also gives the same request as fetch, HTTPie, Go net/http or a REST Client request. Captured credentials are included unless mock runs with -R (--redact), which masks them before they are logged.</dd></div>
             <div><dt>Route diagnostics</dt><dd>The number beside each route is how many requests it has answered. Select a route to inspect its requirements and response template, plus a sample cURL command for the mock server. Copy cURL copies it; path parameters such as <code>:id</code> are filled with sample values. Request details identify the route that answered (the first one that matched). Unmatched requests list nearby routes with each failed requirement highlighted; Inspect route selects one, and Similar misses filters to the other unmatched requests it nearly answered. Copy as route copies a draft <code>.http</code> section that answers the request, to paste into a request file; for a request a route answered, the draft reuses its response and is a starting point for a more specific variant, which must go above that route to match first. Resend opens an editor with the request's method, path, headers and body; Send replays it through the admin server, as if a client had sent it to the mock port, and selects the new request, labeled <code>resent</code>. Compare… picks a request; select another and choose Compare with #N to see both side by side: method, path, status, the route that answered, query parameters, headers, and a line diff of the bodies (JSON is compared with sorted keys). Only differences hides what is the same; Swap exchanges the sides. Copy unmatched as routes, above the traffic list, copies one draft section per distinct method and path among all unmatched requests in the log (proxied ones use the upstream response).</dd></div>
             <div><dt>Reload status</dt><dd>Failed reloads retain active routes and show an error banner only when needed. On narrow screens, use Back to traffic &amp; routes to return from the inspector.</dd></div>
         </dl>

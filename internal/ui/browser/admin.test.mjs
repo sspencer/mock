@@ -160,6 +160,41 @@ uiTest('desktop layout shows traffic, routes and inspector side by side', { widt
     assert.equal(unmatched.mismatch, true, 'an unmatched request explains near misses');
 });
 
+uiTest('request selection, copying and filtering update the inspector', { width: 1280, height: 800 }, async (page) => {
+    await traffic();
+    await page.waitFor(() => !document.getElementById('trafficEmpty').hidden);
+    assert.equal(await page.evaluate(() => document.getElementById('inspectorEmpty').hidden), false);
+
+    await traffic(['GET', '/users']);
+    await page.waitFor(() => document.querySelector('#requestTableBody tr[data-id] .duration')?.textContent);
+    await page.click('#requestTableBody tr[data-id]');
+    assert.equal(await page.evaluate(() => document.getElementById('inspectorEmpty').hidden), true);
+    await page.evaluate(() => {
+        Object.defineProperty(navigator, 'clipboard', { value: { writeText: async text => { window.copied = text; } } });
+    });
+    await page.click('#copyMenuButton');
+    await page.click('#copyMenu [data-format="fetch"]');
+    assert.match(await page.evaluate(() => window.copied), /fetch\(.*\/users/);
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'copyMenuButton');
+
+    await page.press('/');
+    await page.type('unmatched');
+    await page.waitFor(() => !document.getElementById('trafficEmpty').hidden);
+    assert.equal(await page.evaluate(() => document.getElementById('inspectorEmpty').hidden), false);
+    assert.equal(await page.evaluate(() => document.getElementById('trafficEmptyTitle').textContent), 'No matching requests');
+});
+
+uiTest('compact toolbars fit a small phone', { width: 320, height: 568, mobile: true }, async (page) => {
+    const clipped = await page.evaluate(() => {
+        const controls = document.querySelectorAll('.topbar button, .topbar select, #requestPanel .panel-header button, .routes-tools select');
+        return [...controls].filter(control => {
+            const rect = control.getBoundingClientRect();
+            return !rect.width || rect.left < 0 || rect.right > innerWidth;
+        }).map(control => control.id);
+    });
+    assert.deepEqual(clipped, []);
+});
+
 uiTest('keyboard moves the selection and / focuses the filter', {}, async (page) => {
     await traffic(['GET', '/users/1'], ['GET', '/users/2'], ['GET', '/users/3']);
     await page.waitFor(() => document.querySelectorAll('#requestTableBody tr[data-id]').length === 3);

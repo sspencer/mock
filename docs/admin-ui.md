@@ -95,7 +95,8 @@ scenario to `started` (`PUT /scenarios`), leaving every other count alone.
 UI features: a theme picker (twenty light and dark color palettes, remembered in a cookie), filter, pause stream, clear log,
 HAR export, a Help dialog, and a routes panel that refreshes after hot-reload.
 
-The traffic log lists requests newest first. Each status carries a small
+The traffic log lists requests newest first. Wider panels also show each
+request’s duration. Each status carries a small
 indicator dot — green for `2xx`, blue for `3xx`, amber for `4xx`, and red for
 `5xx` or a connection fault — filled when a route answered and hollow when no
 route matched. HTTP methods use muted monospace badges (`GET` blue, `POST`
@@ -106,8 +107,8 @@ and the start line in its method or status color (bodies over 200,000 characters
 stay plain). Selecting a route shows it as a sheet: its method and path, a table
 of its settings, then its requirements, sample request and response.
 
-The UI's typeface, Overpass (SIL Open Font License), is built into the binary,
-so the page loads nothing from the network.
+The console uses system fonts and bundled Overpass and Overpass Mono
+(SIL Open Font License). It loads no external resources.
 When `mock` listens on more than one port, the request table shows each
 request's host and port, and routes are labeled with their port.
 The `/clear`, `/reload` and `/resend` POST endpoints and `PUT /fixture` require an `X-Requested-With` header
@@ -315,6 +316,10 @@ On narrow screens, selecting traffic or a route opens the inspector; use
 
 ### Inspecting requests and routes
 
+Select a traffic row to inspect the request and response.
+The **Copy** menu in the request panel contains the body, cURL, route draft,
+and code export options.
+
 - **Pretty / Raw** formats valid, complete JSON or shows the original captured
   content. Headers remain visible, and binary/truncated bodies are labeled.
 - **Copy body** copies original captured text; binary captures offer **Copy base64**.
@@ -322,7 +327,7 @@ On narrow screens, selecting traffic or a route opens the inspector; use
   complete text bodies. Incomplete or binary request bodies show an explanation
   instead of producing a misleading replay command. Copied credentials are
   included unless `mock` runs with [`-R`](#credential-redaction).
-- **Copy as…** copies the same request as a `fetch` call, an HTTPie
+- The **Copy as** options copy the same request as a `fetch` call, an HTTPie
   command, Go `net/http` code, or a REST Client request (the request half of
   an `.http` section, to send from an editor), with the same limits as
   **Copy cURL**.

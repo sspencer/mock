@@ -96,11 +96,11 @@
   --gradient-fuji-morning: linear-gradient(180deg, var(--fuji-morning-0) 0%, var(--fuji-morning-25) 25%, var(--fuji-morning-50) 50%, var(--fuji-morning-75) 75%, var(--fuji-morning-100) 100%);
 
   /* 13/20 Snow Country (ascii) */
-  --snow-country-0: #D6DADF;
-  --snow-country-25: #C7CDD4;
-  --snow-country-50: #9BA2AC;
-  --snow-country-75: #596068;
-  --snow-country-100: #252A32;
+  --snow-country-0: #E3E8FA;
+  --snow-country-25: #C8D6FF;
+  --snow-country-50: #A2AAFB;
+  --snow-country-75: #5D54E6;
+  --snow-country-100: #41369B;
   --gradient-snow-country: linear-gradient(180deg, var(--snow-country-0) 0%, var(--snow-country-25) 25%, var(--snow-country-50) 50%, var(--snow-country-75) 75%, var(--snow-country-100) 100%);
 
   /* 14/20 Lantern Dusk (braille) */

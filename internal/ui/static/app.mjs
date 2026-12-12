@@ -31,6 +31,8 @@ const themeSelect = document.getElementById('themeSelect');
 const prefersDarkScheme = window.matchMedia('(prefers-color-scheme: dark)');
 const requestTableBody = document.getElementById('requestTableBody');
 const requestTable = requestTableBody.closest('table');
+const trafficEmpty = document.getElementById('trafficEmpty');
+const inspectorEmpty = document.getElementById('inspectorEmpty');
 const requestDetails = document.getElementById('requestDetails');
 const responseDetails = document.getElementById('responseDetails');
 const clearRequestsButton = document.getElementById('clearRequestsButton');
@@ -94,10 +96,11 @@ const fixtureTree = document.getElementById('fixtureTree');
 const fixtureText = document.getElementById('fixtureText');
 const copyNotice = document.getElementById('copyNotice');
 const copyCurlButton = document.getElementById('copyCurlButton');
-const copyAsSelect = document.getElementById('copyAsSelect');
+const copyMenuButton = document.getElementById('copyMenuButton');
+const copyMenu = document.getElementById('copyMenu');
 if (MOCK_CONFIG.redact) {
     // -R masked credentials before they reached the log, so copies and exports carry no secrets.
-    for (const button of [exportButton, copyCurlButton, copyAsSelect]) button.title = 'Credentials are redacted (-R)';
+    for (const button of [exportButton, copyCurlButton, copyMenuButton]) button.title = 'Credentials are redacted (-R)';
 }
 const copyRouteDraftButton = document.getElementById('copyRouteDraftButton');
 const resendButton = document.getElementById('resendButton');
@@ -108,6 +111,7 @@ const resendHeaders = document.getElementById('resendHeaders');
 const resendBody = document.getElementById('resendBody');
 const resendStatus = document.getElementById('resendStatus');
 const resendSend = document.getElementById('resendSend');
+const copyUnmatchedLabel = document.getElementById('copyUnmatchedLabel');
 const copyUnmatchedButton = document.getElementById('copyUnmatchedButton');
 const mismatchPanel = document.getElementById('mismatchPanel');
 const mismatchDetails = document.getElementById('mismatchDetails');
@@ -152,10 +156,25 @@ attachSplitter(document.getElementById('exchangeSplitter'), exchangeView,
 const responseSection = responseDetails.closest('.detail-section');
 attachSplitter(document.getElementById('routesSplitter'), requestPanel,
     { axis: 'y', property: '--traffic-height', key: 'trafficHeight', min: 30, max: 85,
-      initial: () => alignedTrafficHeight(requestPanel.getBoundingClientRect().height, responseSection?.getBoundingClientRect().height, 70) }, preferences);
+      initial: () => alignedTrafficHeight(
+          requestPanel.getBoundingClientRect().height,
+          responseSection?.getBoundingClientRect().height,
+          window.matchMedia('(max-width: 900px)').matches ? 56 : 50,
+      ) }, preferences);
+
+exchangeView.hidden = true;
+inspectorEmpty.hidden = false;
+updateRequestCount();
+if (MOCK_CONFIG.mockPort) {
+    const address = document.getElementById('mockAddress');
+    address.textContent = mockOrigin(MOCK_CONFIG.mockPort);
+    address.title = multiPort ? 'Default mock server' : 'Mock server';
+    address.hidden = false;
+}
 
 function updateStreamStatus() {
     streamStatus.textContent = stream.label();
+    streamStatus.title = streamStatus.textContent;
 }
 function scheduleRender() {
     if (renderPending) return;
@@ -178,7 +197,13 @@ function setRoutesCollapsed(collapsed) {
     preferences.set('routesCollapsed', collapsed ? 'true' : 'false');
 }
 
-themeSelect.replaceChildren(...THEMES.map(theme => Object.assign(document.createElement('option'), { value: theme.id, textContent: theme.name })));
+themeSelect.replaceChildren(...THEMES.map(theme => {
+    const option = document.createElement('option');
+    option.value = theme.id;
+    option.textContent = theme.name;
+    option.style.setProperty('--swatch', `var(--gradient-${theme.id})`);
+    return option;
+}));
 setTheme(themeFromCookie(document.cookie) || defaultTheme(prefersDarkScheme.matches));
 setRoutesCollapsed(preferences.get('routesCollapsed') === 'true');
 routeGroup.value = GROUPINGS.includes(preferences.get('routeGroup')) ? preferences.get('routeGroup') : '';
@@ -243,13 +268,10 @@ source.onmessage = function (event) {
 // dropMissingSelection deselects a request that is no longer displayed.
 function dropMissingSelection(isDisplayed = (id) => eventsById.has(id)) {
     if (compareBase != null && !eventsById.has(compareBase)) compareBase = null;
-    const previous = selection;
     const next = afterEventsChanged(selection, isDisplayed, (id) => eventsById.has(id));
     if (next === selection) return;
     selection = next;
-    if (previous.kind === 'compare') { renderInspector(); return; }
-    updateDetail(requestDetails, '');
-    updateDetail(responseDetails, '');
+    renderInspector();
 }
 
 function getDataRows() {
@@ -392,7 +414,8 @@ pauseButton.addEventListener('click', () => {
     pauseButtonLabel.textContent = paused ? 'Resume' : 'Pause';
     pauseButton.classList.toggle('active', paused);
     pauseButton.setAttribute('aria-pressed', String(paused));
-    pauseButton.setAttribute('aria-label', paused ? 'Resume request log' : 'Pause request log');
+    pauseButton.title = paused ? 'Resume request log' : 'Pause request log';
+    pauseButton.setAttribute('aria-label', pauseButton.title);
     document.body.classList.toggle('stream-paused', paused);
 });
 
@@ -492,13 +515,10 @@ window.addEventListener?.('hashchange', () => {
     setFilter(text);
 });
 {
-    // A bookmarked or shared view opens with its filter. The log is still
-    // empty, so there is nothing to render yet.
+    // A bookmarked or shared view opens with its filter.
     const text = filterFromHash(location.hash);
     filterInput.value = text;
-    filterText = text.toLowerCase();
-    filterParsed = filterTerms(filterText);
-    updatePinButton();
+    setFilter(text);
     renderFilterSuggestions();
 }
 
@@ -572,8 +592,13 @@ function renderTable() {
 
     const visibleIDs = new Set(visible.map(event => event.id));
     dropMissingSelection(id => visibleIDs.has(id));
-    if (visible.length === 0) {
-        renderEmptyState(filterText ? 'No requests match this filter.' : '');
+    trafficEmpty.hidden = visible.length !== 0;
+    if (!trafficEmpty.hidden) {
+        requestTableBody.replaceChildren();
+        document.getElementById('trafficEmptyTitle').textContent = filterText ? 'No matching requests' : 'Waiting for requests';
+        document.getElementById('trafficEmptyHint').textContent = filterText
+            ? 'Try a different filter or clear the search.'
+            : 'Send a request to the mock server to see it here.';
         return;
     }
 
@@ -638,6 +663,9 @@ function renderTable() {
         urlSpan.title = target;
         row.title = `${http.request.method} ${target} in ${http.response.time}`;
         c2.appendChild(urlSpan);
+        const duration = row.insertCell(3);
+        duration.className = 'duration';
+        duration.textContent = http.response.time || '—';
         const badge = eventBadge(http);
         if (badge) {
             const badgeSpan = document.createElement('span');
@@ -681,11 +709,6 @@ function setDetailText(element, text) {
     }));
 }
 
-function updateDetail(element, newContent) {
-    setDetailText(element, newContent);
-    if (!newContent && selection.kind === 'none') resetInspector();
-}
-
 function showInspector() {
     workspace.classList.add('show-inspector');
     copyNotice.textContent = '';
@@ -707,7 +730,9 @@ function resetInspector() {
     copyGeneration++;
     matchSummary.textContent = '';
     copyCurlButton.disabled = true;
-    copyAsSelect.disabled = true;
+    requestDetails.textContent = '';
+    responseDetails.textContent = '';
+    copyMenu.hidePopover?.();
     copyRouteDraftButton.hidden = true;
     resendButton.hidden = true;
     compareButton.hidden = true;
@@ -726,7 +751,8 @@ function routeCurl(route) {
 }
 
 function renderInspector() {
-    exchangeView.hidden = selection.kind === 'route' || selection.kind === 'compare';
+    inspectorEmpty.hidden = selection.kind !== 'none';
+    exchangeView.hidden = selection.kind !== 'request';
     routeView.hidden = selection.kind !== 'route';
     compareView.hidden = selection.kind !== 'compare';
     if (selection.kind === 'compare') {
@@ -787,7 +813,6 @@ function renderInspector() {
         mismatchPanel.dataset.event = String(event.id);
     }
     copyCurlButton.disabled = false;
-    copyAsSelect.disabled = false;
     for (const kind of ['request', 'response']) {
         const message = event[kind];
         setDetailText(document.getElementById(`${kind}Details`), formatMessage(message, pretty[kind], kind === 'request'));
@@ -801,11 +826,15 @@ function renderInspector() {
 }
 
 async function copyText(text) {
-    const generation = copyGeneration;
+    const generation = ++copyGeneration;
     try {
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable; select the content and copy it manually.');
         await navigator.clipboard.writeText(text);
-        if (generation === copyGeneration) copyNotice.textContent = '';
+        if (generation !== copyGeneration) return;
+        copyNotice.textContent = 'Copied to clipboard';
+        setTimeout(() => {
+            if (generation === copyGeneration && copyNotice.textContent === 'Copied to clipboard') copyNotice.textContent = '';
+        }, 1600);
     } catch (error) {
         if (generation === copyGeneration) copyNotice.textContent = error.message || 'Copy failed. Select and copy the content manually.';
     }
@@ -826,9 +855,12 @@ copyCurlButton.addEventListener('click', () => {
     try { copyText(buildCurl(eventsById.get(selectedRequestId(selection))?.request)); }
     catch (error) { copyNotice.textContent = error.message; }
 });
-copyAsSelect.addEventListener('change', () => {
-    const format = copyAsSelect.value;
-    copyAsSelect.value = '';
+copyMenu.addEventListener('click', event => {
+    const button = event.target.closest('button');
+    if (!button) return;
+    copyMenu.hidePopover();
+    copyMenuButton.focus();
+    const format = button.dataset.format;
     if (!format) return;
     try { copyText(buildRequestAs(format, eventsById.get(selectedRequestId(selection))?.request)); }
     catch (error) { copyNotice.textContent = error.message; }
@@ -1056,8 +1088,12 @@ copyUnmatchedButton.addEventListener('click', async () => {
     try {
         if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable.');
         await navigator.clipboard.writeText(text);
-        copyUnmatchedButton.textContent = `Copied ${count} route${count === 1 ? '' : 's'}`;
-        setTimeout(() => { copyUnmatchedButton.textContent = 'Copy unmatched as routes'; }, 2000);
+        copyUnmatchedLabel.textContent = `Copied ${count} route${count === 1 ? '' : 's'}`;
+        copyUnmatchedButton.classList.add('copied');
+        setTimeout(() => {
+            copyUnmatchedLabel.textContent = 'Copy unmatched as routes';
+            copyUnmatchedButton.classList.remove('copied');
+        }, 2000);
     } catch (error) {
         clearError.textContent = error.message || 'Copy failed.';
         clearError.hidden = false;
@@ -1355,15 +1391,6 @@ fixtureClose.addEventListener('click', () => {
     renderInspector();
     editFixtureButton.focus();
 });
-
-function renderEmptyState(message) {
-    requestTableBody.replaceChildren();
-    const row = requestTableBody.insertRow();
-    const cell = row.insertCell();
-    cell.colSpan = 3;
-    cell.className = 'empty-state';
-    cell.textContent = message || 'No requests yet. Send one to the mock port and it shows up here.';
-}
 
 // nearMissCard shows one route that nearly answered an unmatched request:
 // the route, each failed requirement highlighted, and buttons to inspect the

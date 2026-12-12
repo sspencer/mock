@@ -51,5 +51,5 @@ test('incomplete or binary bodies and unknown formats are refused', () => {
 
 test('the Copy as menu offers every format', () => {
     const html = readFileSync(new URL('../static/index.html', import.meta.url), 'utf8');
-    for (const format of COPY_FORMATS) assert.match(html, new RegExp(`<option value="${format.id}">${format.label}</option>`));
+    for (const format of COPY_FORMATS) assert.match(html, new RegExp(`data-format="${format.id}">Copy as ${format.label}</button>`));
 });
