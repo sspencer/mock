@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Builds use the Go 1.27.5 toolchain, which fixes the `net/http`, `mime/multipart` and `encoding/json` vulnerabilities `govulncheck` reported against 1.27.4 (GO-2026-7037, -7038, -7039, -7049, -7051, -7052).
+
 - The admin UI's light/dark toggle is now a theme picker of twenty color palettes (`internal/ui/static/gradients.css`), each light or dark, that tint the panels and accent and show their gradient behind the panels and under the toolbar. The choice is saved in a `mock-theme` cookie; until then the system color scheme picks Harbor Dawn (dark) or Snow Country (light).
 
 ## v0.8.0 - 2026-11-22
