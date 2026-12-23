@@ -93,6 +93,9 @@ repository. If you don't use it, you can ignore them. They contain:
 
 - `.claude/settings.json`: hooks that run `gofmt -w` on edited Go files and
   `go run . validate` on edited `.http` files. They need `jq` on `PATH`.
+- `.claude/skills/verify/`: how to verify a change: which checks to run, then
+  `drive.mjs`, which sends requests to a real build and screenshots the admin UI
+  in light, dark and phone views, for the working tree or another commit.
 - `.claude/skills/smoke/`: an end-to-end smoke test. Run it directly with
   `.claude/skills/smoke/smoke.sh`. It needs ports 18080–18199 free.
 - `.claude/skills/release/`: the maintainer release checklist.
